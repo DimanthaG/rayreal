@@ -14,6 +14,37 @@ export const LAND_USES = ['Residential', 'Commercial', 'Agricultural', 'Coconut 
 
 export const DEED_STATUSES = ['Clear Title (Sinnakkara)', 'Bim Saviya', 'Jayabhoomi / Swarnabhoomi', 'Other'];
 
+export const LAND_SHAPES = ['Square', 'Rectangular', 'Regular', 'L-Shaped', 'Irregular'];
+
+export const TOPOGRAPHIES = ['Flat / Level', 'Gently Sloping', 'Elevated / Hilly', 'Low-lying'];
+
+export const AVAILABILITIES = ['Available Now', 'Available Soon', 'By Appointment'];
+
+export const ZONES = ['Residential Zone', 'Commercial Zone', 'Tourist Zone', 'Mixed Development', 'Agricultural Zone'];
+
+export const PROPERTY_FEATURES = [
+  '3-Phase Electricity',
+  'Pipe-Borne Water',
+  'Well Water',
+  'Telephone / Fiber Internet',
+  'Approved Survey Plan',
+  'Soil Test Passed',
+  'Clear Deeds / Bank Loan Eligible',
+  'Boundary / Parapet Wall',
+  'Gated Community',
+  '24/7 Security',
+  'Beachfront / Sea View',
+  'Lake / River / Paddy View',
+  'Main Road Facing',
+  'Corner Plot',
+  'Ideal for Commercial Use',
+  'Tourist Zone',
+  'Flat & Level Land',
+  'Swimming Pool',
+  'Air Conditioning',
+  'Garden',
+];
+
 export const STATUSES = [
   { value: 'available', label: 'Available' },
   { value: 'reserved', label: 'Reserved' },
@@ -61,14 +92,27 @@ export const EMPTY_PROPERTY = {
   priceOnRequest: false,
   bedrooms: null,
   bathrooms: null,
+  floorAreaSqft: null,
+  floors: null,
+  parking: null,
   roadAccessFt: null,
+  roadFrontageFt: null,
   deedStatus: '',
+  landShape: '',
+  topography: '',
+  availability: '',
+  zone: '',
   utilities: { water: false, electricity: false, telephone: false },
+  features: [],
+  nearby: [],
+  owner: { name: '', phone: '', altPhone: '', email: '', notes: '' },
+  showOwner: false,
   mapUrl: '',
   lat: null,
   lng: null,
   whatsapp: '',
   featured: false,
+  urgent: false,
   status: 'available',
   images: [],
 };

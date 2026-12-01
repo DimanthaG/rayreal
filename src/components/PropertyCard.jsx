@@ -24,6 +24,7 @@ export default function PropertyCard({ p, eager = false, className }) {
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <StatusBadge status={p.status} />
+          {p.urgent && p.status !== 'sold' && <span className="chip bg-brand-red text-white">Urgent</span>}
           {p.featured && p.status !== 'sold' && <span className="chip bg-navy text-white">Featured</span>}
         </div>
         {p.images?.length > 1 && (

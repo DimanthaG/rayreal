@@ -28,6 +28,7 @@ export default function Header() {
   }, []);
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
   }, [open]);
 
   const isActive = (to) => {

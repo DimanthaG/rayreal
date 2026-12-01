@@ -72,11 +72,15 @@ export function useSlow(active, ms = 4000) {
 }
 
 export function useProperty(refId) {
-  const cached = cache?.find((p) => p.refId.toLowerCase() === String(refId).toLowerCase());
-  const [state, setState] = useState({ item: cached || null, loading: !cached, error: null });
+  const findCached = (id) => cache?.find((p) => p.refId.toLowerCase() === String(id).toLowerCase()) || null;
+  const [state, setState] = useState(() => {
+    const c = findCached(refId);
+    return { item: c, loading: !c, error: null };
+  });
   useEffect(() => {
     let alive = true;
-    setState((s) => ({ ...s, loading: !s.item || s.item.refId !== refId }));
+    const c = findCached(refId);
+    setState({ item: c, loading: !c, error: null });
     getProperty(refId)
       .then((item) => alive && setState({ item, loading: false, error: null }))
       .catch((error) => alive && setState({ item: null, loading: false, error }));
@@ -102,7 +106,9 @@ export function filterProperties(items, f) {
     if (f.minSize != null && size < f.minSize) return false;
     if (f.maxSize != null && size > f.maxSize) return false;
     if (q) {
-      const hay = `${p.title} ${p.city} ${p.district} ${p.address} ${p.refId} ${p.propertyType} ${p.landUse}`.toLowerCase();
+      const feats = Array.isArray(p.features) ? p.features.join(' ') : '';
+      const near = Array.isArray(p.nearby) ? p.nearby.map((n) => n?.place || '').join(' ') : '';
+      const hay = `${p.title} ${p.city} ${p.district} ${p.address} ${p.refId} ${p.propertyType} ${p.landUse} ${p.zone || ''} ${feats} ${near}`.toLowerCase();
       if (!q.split(/\s+/).every((w) => hay.includes(w))) return false;
     }
     return true;

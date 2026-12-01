@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import { AlertTriangle, CheckCircle2, ChevronDown, Clock, ExternalLink, Home, Pencil, Plus, Search, Star, Trash2, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, Clock, ExternalLink, Flame, Home, Pencil, Plus, Search, Star, Trash2, XCircle } from 'lucide-react';
 import { admin } from '../../lib/api';
 import { invalidatePropertyCache } from '../../hooks/useProperties';
 import { formatExtent, formatLKRShort, priceParts, propertyPath } from '../../lib/format';
@@ -65,9 +65,10 @@ export default function AdminDashboard() {
     const term = q.trim().toLowerCase();
     return items.filter((p) => {
       if (tab === 'featured' && !p.featured) return false;
+      if (tab === 'urgent' && !p.urgent) return false;
       if (['available', 'reserved', 'sold'].includes(tab) && p.status !== tab) return false;
       if (!term) return true;
-      return `${p.title} ${p.refId} ${p.city} ${p.district}`.toLowerCase().includes(term);
+      return `${p.title} ${p.refId} ${p.city} ${p.district} ${p.owner?.name || ''} ${p.owner?.phone || ''}`.toLowerCase().includes(term);
     });
   }, [items, q, tab]);
 
@@ -134,13 +135,13 @@ export default function AdminDashboard() {
       <div className="mt-8 overflow-hidden rounded-3xl bg-white ring-1 ring-line">
         <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="scrollbar-none flex gap-1 overflow-x-auto">
-            {['all', 'available', 'reserved', 'sold', 'featured'].map((t) => (
+            {['all', 'available', 'reserved', 'sold', 'featured', 'urgent'].map((t) => (
               <button key={t} type="button" onClick={() => setTab(t)} className={clsx('shrink-0 rounded-full px-4 py-1.5 text-sm capitalize', tab === t ? 'bg-navy text-white' : 'text-muted hover:bg-ice')}>{t}</button>
             ))}
           </div>
           <label className="relative sm:w-72">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, Ref ID, city…" className="h-10 w-full rounded-full bg-ice pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-navy/20" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, Ref ID, city, owner…" className="h-10 w-full rounded-full bg-ice pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-navy/20" />
           </label>
         </div>
 
@@ -160,6 +161,9 @@ export default function AdminDashboard() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-medium text-ink">{p.title}</span>
                     <span className="block text-xs text-muted">{p.refId} · {[p.city, p.district].filter(Boolean).join(', ') || 'No district'}</span>
+                    {(p.owner?.name || p.owner?.phone) && (
+                      <span className="block truncate text-xs text-amber-700">Owner: {[p.owner?.name, p.owner?.phone].filter(Boolean).join(' · ')}</span>
+                    )}
                     <span className={clsx('mt-0.5 block text-sm', price.onRequest ? 'text-muted' : 'text-navy')}>{price.unit ? `${formatLKRShort(p.pricePerPerch)} / perch` : price.main}</span>
                   </span>
                 </Link>
@@ -185,6 +189,15 @@ export default function AdminDashboard() {
                   >
                     <Star className="h-3.5 w-3.5" /> {p.featured ? 'Featured' : 'Feature'}
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => patch(p, { urgent: !p.urgent }, p.urgent ? `${p.refId} urgent label removed` : `${p.refId} marked urgent`)}
+                    disabled={busy[p.refId]}
+                    aria-pressed={!!p.urgent}
+                    className={clsx('flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium ring-1', p.urgent ? 'bg-brand-red text-white ring-brand-red' : 'bg-white text-muted ring-line')}
+                  >
+                    <Flame className="h-3.5 w-3.5" /> Urgent
+                  </button>
                   <div className="ml-auto flex gap-1">
                     <Link to={`/admin/properties/${p.refId}`} className="grid h-9 w-9 place-items-center rounded-full bg-ice text-navy" aria-label={`Edit ${p.refId}`}><Pencil className="h-4 w-4" /></Link>
                     <button type="button" onClick={() => setConfirm(p)} className="grid h-9 w-9 place-items-center rounded-full bg-ice text-brand-red" aria-label={`Delete ${p.refId}`}><Trash2 className="h-4 w-4" /></button>
@@ -206,12 +219,13 @@ export default function AdminDashboard() {
                 <th className="px-4 py-3 font-medium">Extent</th>
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 text-center font-medium">Featured</th>
+                <th className="px-4 py-3 text-center font-medium">Urgent</th>
                 <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading && Array.from({ length: 6 }, (_, i) => (
-                <tr key={i} className="border-t border-line"><td colSpan={7} className="px-4 py-4"><div className="h-10 animate-pulse rounded-xl bg-ice" /></td></tr>
+                <tr key={i} className="border-t border-line"><td colSpan={8} className="px-4 py-4"><div className="h-10 animate-pulse rounded-xl bg-ice" /></td></tr>
               ))}
               {!loading && rows.map((p) => {
                 const price = priceParts(p);
@@ -223,6 +237,9 @@ export default function AdminDashboard() {
                         <span className="min-w-0">
                           <span className="block max-w-[280px] truncate font-medium text-ink">{p.title}</span>
                           <span className="text-xs text-muted">{p.refId} · {p.propertyType} · {p.images?.length || 0} photo{p.images?.length === 1 ? '' : 's'}</span>
+                          {(p.owner?.name || p.owner?.phone) && (
+                            <span className="block max-w-[280px] truncate text-xs text-amber-700">Owner: {[p.owner?.name, p.owner?.phone].filter(Boolean).join(' · ')}</span>
+                          )}
                         </span>
                       </Link>
                     </td>
@@ -259,6 +276,19 @@ export default function AdminDashboard() {
                         <span className={clsx('inline-block h-5 w-5 rounded-full bg-white shadow transition', p.featured ? 'translate-x-[22px]' : 'translate-x-0.5')} />
                       </button>
                     </td>
+                    <td className="px-4 py-3 text-center">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={!!p.urgent}
+                        aria-label={`Mark ${p.refId} urgent`}
+                        disabled={busy[p.refId]}
+                        onClick={() => patch(p, { urgent: !p.urgent }, p.urgent ? `${p.refId} urgent label removed` : `${p.refId} marked urgent`)}
+                        className={clsx('relative inline-flex h-6 w-11 items-center rounded-full transition', p.urgent ? 'bg-brand-red' : 'bg-line')}
+                      >
+                        <span className={clsx('inline-block h-5 w-5 rounded-full bg-white shadow transition', p.urgent ? 'translate-x-[22px]' : 'translate-x-0.5')} />
+                      </button>
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
                         <a href={propertyPath(p)} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-ice hover:text-navy" title="View on site"><ExternalLink className="h-4 w-4" /></a>
@@ -270,7 +300,7 @@ export default function AdminDashboard() {
                 );
               })}
               {!loading && !rows.length && (
-                <tr><td colSpan={7} className="px-4 py-16 text-center text-muted">No listings here yet.</td></tr>
+                <tr><td colSpan={8} className="px-4 py-16 text-center text-muted">No listings here yet.</td></tr>
               )}
             </tbody>
           </table>

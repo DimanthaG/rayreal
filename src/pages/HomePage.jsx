@@ -329,8 +329,8 @@ function FeaturedShowcase({ list }) {
           <div className="flex flex-col justify-between rounded-[1.5rem] bg-white/[0.06] p-6 sm:p-8">
             <div>
               <div className="text-xs uppercase tracking-wide text-white/40">{p.refId} · {p.propertyType}</div>
-              <h3 className="mt-3 text-2xl font-light leading-snug tracking-tight sm:text-[28px]">{p.title.replace(/^[^\w(]+/u, '')}</h3>
-              <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/60">{p.description.replace(/\n+/g, ' ')}</p>
+              <h3 className="mt-3 text-2xl font-light leading-snug tracking-tight sm:text-[28px]">{(p.title || '').replace(/^[^\w(]+/u, '')}</h3>
+              <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/60">{(p.description || '').replace(/\n+/g, ' ')}</p>
             </div>
             <dl className="mt-8 grid grid-cols-2 gap-x-6 border-t border-white/10">
               {[
@@ -365,7 +365,8 @@ function FeaturedShowcase({ list }) {
 /* District list with a photo that follows the hovered district — the reference's "where to invest" block. */
 function DistrictExplorer({ districts, onPick }) {
   const [active, setActive] = useState(0);
-  const d = districts[active];
+  const d = districts[active] || districts[0];
+  if (!d) return null;
   return (
     <section className="container-x py-20 sm:py-28">
       <div className="grid gap-4 overflow-hidden rounded-4xl bg-ice p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:p-8">
