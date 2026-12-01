@@ -6,7 +6,7 @@ import clsx from 'clsx';
  */
 export default function BrandArt({ className, variant = 'plots', children }) {
   return (
-    <div className={clsx('relative overflow-hidden bg-navy text-white', className)}>
+    <div className={clsx(!/\b(absolute|fixed)\b/.test(className || '') && 'relative', 'overflow-hidden bg-navy text-white', className)}>
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <radialGradient id="ba-glow" cx="70%" cy="30%" r="70%">

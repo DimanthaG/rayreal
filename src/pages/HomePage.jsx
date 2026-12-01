@@ -89,55 +89,39 @@ export default function HomePage() {
                 </a>
                 <Link to="/listings" className="btn bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/15">
                   <span className="btn-icon bg-white text-navy"><ArrowUpRight className="h-3.5 w-3.5" /></span>
-                  {items.length ? `View ${items.length} properties` : 'View properties'}
+                  {items.length ? `View ${items.length} ${items.length === 1 ? 'property' : 'properties'}` : 'View properties'}
                 </Link>
               </div>
             </div>
           </BrandArt>
 
-          <div className="relative min-h-[380px] animate-fade overflow-hidden rounded-4xl lg:min-h-[620px]">
-            {hero ? (
-              <Link to={propertyPath(hero)} className="group absolute inset-0 block">
-                <Img src={hero.images[0].url} alt={hero.title} eager w={1600} className="absolute inset-0" imgClassName="transition-transform duration-[1.5s] group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-900/55 via-transparent to-transparent" />
-                <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
-                  <div className="rounded-2xl bg-white/90 px-4 py-3 backdrop-blur">
-                    <div className="text-[11px] font-medium uppercase tracking-wide text-muted">Featured · {hero.refId}</div>
-                    <div className="mt-0.5 line-clamp-1 max-w-[16rem] text-sm text-ink">{hero.title}</div>
-                    <div className="mt-1 text-sm font-medium text-navy">{priceParts(hero).main}{priceParts(hero).unit && <span className="font-normal text-muted"> / perch</span>}</div>
-                  </div>
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-navy transition group-hover:rotate-45"><ArrowUpRight className="h-4 w-4" /></span>
-                </div>
-              </Link>
-            ) : (
-              <div className="absolute inset-0 flex flex-col justify-between bg-powder p-6 sm:p-10">
-                <div>
-                  <span className="chip bg-white text-navy">{loading ? 'Loading…' : 'New listings coming soon'}</span>
-                  <div className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
-                    {[['30+', 'years'], ['5+', 'group companies'], ['10K+', 'clients']].map(([v, k]) => (
-                      <div key={k} className="min-w-0">
-                        <div className="whitespace-nowrap text-4xl font-light tracking-tight text-navy xl:text-5xl">{v}</div>
-                        <div className="mt-1 whitespace-nowrap text-xs text-navy/60 sm:text-sm">{k}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {[
-                    ['Selling land or a house?', 'List it with Ray Realty — we photograph, price and promote it for you.'],
-                    ['Looking to buy?', 'Tell us your area and budget. We send a shortlist the same day.'],
-                  ].map(([t, d]) => (
-                    <a key={t} href={whatsappLink()} target="_blank" rel="noreferrer" className="group rounded-[1.5rem] bg-white p-6 transition hover:shadow-lift">
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="text-xl font-light leading-snug tracking-tight text-ink">{t}</span>
-                        <ArrowUpRight className="h-5 w-5 shrink-0 text-navy transition group-hover:rotate-45" />
-                      </div>
-                      <p className="mt-6 text-sm leading-relaxed text-muted">{d}</p>
-                    </a>
+          <div className="relative min-h-[380px] animate-fade overflow-hidden rounded-4xl bg-navy-900 lg:min-h-[620px]">
+            <Link to="/listings" className="group absolute inset-0 block">
+              <img
+                src={`${import.meta.env.BASE_URL}hero-property.jpg`}
+                alt="Prime coastal land and modern tropical villa in Sri Lanka — Ray Realty"
+                loading="eager"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy-900/65 via-navy-900/10 to-transparent" />
+              <div className="absolute left-4 top-4">
+                <span className="chip bg-white/90 text-navy backdrop-blur">Verified deeds · Sri Lanka</span>
+              </div>
+              <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl bg-white/90 px-5 py-3.5 backdrop-blur">
+                  {[['30+', 'Years'], ['5+', 'Group companies'], ['10K+', 'Clients']].map(([v, k]) => (
+                    <div key={k}>
+                      <div className="text-lg font-medium leading-tight tracking-tight text-navy">{v}</div>
+                      <div className="text-[11px] text-muted">{k}</div>
+                    </div>
                   ))}
                 </div>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-navy transition group-hover:rotate-45" aria-hidden="true">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
               </div>
-            )}
+            </Link>
           </div>
         </div>
       </section>
