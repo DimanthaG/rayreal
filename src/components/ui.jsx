@@ -28,9 +28,19 @@ export function WhatsAppIcon({ className = 'h-4 w-4' }) {
 /** Lazy image with a soft skeleton and a graceful fallback when the source is broken. */
 /** w = display width in CSS px; Cloudinary photos are fetched at that size (2× for sharp screens) as WebP/AVIF. */
 export function Img({ src, alt = '', className, imgClassName, eager = false, sizes, w = 1200 }) {
+  const imgRef = useRef(null);
   const [state, setState] = useState(src ? 'loading' : 'error');
   useEffect(() => {
-    setState(src ? 'loading' : 'error');
+    if (!src) {
+      setState('error');
+      return;
+    }
+    const el = imgRef.current;
+    if (el && el.complete) {
+      setState(el.naturalWidth > 0 ? 'ok' : 'error');
+    } else {
+      setState('loading');
+    }
   }, [src]);
   return (
     <div className={clsx(!/\b(absolute|fixed)\b/.test(className || '') && 'relative', 'overflow-hidden bg-ice', className)}>
@@ -41,6 +51,7 @@ export function Img({ src, alt = '', className, imgClassName, eager = false, siz
         </div>
       ) : (
         <img
+          ref={imgRef}
           src={cld(src, w)}
           srcSet={sizes ? cldSrcSet(src) : undefined}
           alt={alt}
