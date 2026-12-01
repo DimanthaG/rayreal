@@ -40,18 +40,21 @@ export function injectMeta(html, p, pageUrl) {
     `<meta data-rh="true" name="description" content="${esc(desc)}" />`,
     `<link data-rh="true" rel="canonical" href="${esc(pageUrl)}" />`,
     `<meta data-rh="true" property="og:type" content="article" />`,
+    `<meta data-rh="true" property="og:logo" content="${esc(`${SITE}/logo.png`)}" />`,
     `<meta data-rh="true" property="og:title" content="${esc(title)}" />`,
     `<meta data-rh="true" property="og:description" content="${esc(desc)}" />`,
     `<meta data-rh="true" property="og:url" content="${esc(pageUrl)}" />`,
     `<meta data-rh="true" property="og:image" content="${esc(img)}" />`,
+    `<meta data-rh="true" property="og:image:alt" content="${esc(title)}" />`,
     `<meta data-rh="true" property="og:image:width" content="1200" />`,
     `<meta data-rh="true" property="og:image:height" content="630" />`,
     `<meta data-rh="true" name="twitter:title" content="${esc(title)}" />`,
     `<meta data-rh="true" name="twitter:description" content="${esc(desc)}" />`,
     `<meta data-rh="true" name="twitter:image" content="${esc(img)}" />`,
+    `<meta data-rh="true" name="twitter:image:alt" content="${esc(title)}" />`,
   ].join('\n    ');
   // Drop the defaults these replace, then insert ours.
-  const replaced = /(name="(description|twitter:title|twitter:description|twitter:image)"|property="og:(type|title|description|url|image|image:width|image:height)"|rel="canonical")/;
+  const replaced = /(name="(description|twitter:title|twitter:description|twitter:image|twitter:image:alt)"|property="og:(type|logo|title|description|url|image|image:alt|image:width|image:height)"|rel="canonical")/;
   const cleaned = html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
     .split('\n')

@@ -143,9 +143,18 @@ export default function PropertyPage() {
       geo: p.lat != null && p.lng != null ? { '@type': 'GeoCoordinates', latitude: p.lat, longitude: p.lng } : undefined,
       additionalProperty: [
         p.extentPerches != null && { '@type': 'PropertyValue', name: 'Land extent', value: p.extentPerches, unitText: 'perches' },
+        p.floorAreaSqft && { '@type': 'PropertyValue', name: 'Floor area', value: p.floorAreaSqft, unitText: 'sq ft' },
         p.landUse && { '@type': 'PropertyValue', name: 'Land use', value: p.landUse },
+        p.zone && { '@type': 'PropertyValue', name: 'Zone', value: p.zone },
         p.deedStatus && { '@type': 'PropertyValue', name: 'Deed', value: p.deedStatus },
+        p.roadAccessFt && { '@type': 'PropertyValue', name: 'Approach road width', value: p.roadAccessFt, unitText: 'ft' },
+        p.roadFrontageFt && { '@type': 'PropertyValue', name: 'Road frontage', value: p.roadFrontageFt, unitText: 'ft' },
+        p.landShape && { '@type': 'PropertyValue', name: 'Shape of land', value: p.landShape },
+        p.topography && { '@type': 'PropertyValue', name: 'Topography', value: p.topography },
       ].filter(Boolean),
+      amenityFeature: featureList.length
+        ? featureList.map((f) => ({ '@type': 'LocationFeatureSpecification', name: f, value: true }))
+        : undefined,
     },
   };
 
@@ -153,7 +162,8 @@ export default function PropertyPage() {
     <>
       <Seo
         title={`${title} — ${price.main}${price.unit ? ' per perch' : ''}`}
-        description={`${p.propertyType} for sale in ${where}. ${p.extentPerches ? `${formatExtent(p.extentPerches)}. ` : ''}${p.description?.replace(/\s+/g, ' ')}`}
+        description={`${p.propertyType} for sale in ${where}. ${p.extentPerches ? `${formatExtent(p.extentPerches)}. ` : ''}${p.description?.replace(/\s+/g, ' ') || ''}`}
+        keywords={[p.propertyType, p.landUse, p.zone, p.city, p.district && `${p.district} Sri Lanka`, 'Ray Realty', p.refId].filter(Boolean).join(', ')}
         image={shareImage(images[0]?.url)}
         path={propertyPath(p)}
         type="article"

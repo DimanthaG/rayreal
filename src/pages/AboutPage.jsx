@@ -30,6 +30,7 @@ export default function AboutPage() {
         title="About us"
         path="/about"
         description="Ray Realty is the real estate company of the Raytronics Group — a Sri Lankan group founded in 1993 with 30+ years of experience across gems, real estate, education and retail."
+        keywords="Ray Realty Sri Lanka, Raytronics Group, trusted real estate Sri Lanka, Mirihana Nugegoda real estate"
         jsonLd={[
           breadcrumbLd([['Home', '/'], ['About us', '/about']]),
           { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About Ray Realty', url: `${config.siteUrl}/about`, about: { '@id': `${config.siteUrl}/#organization` } },
