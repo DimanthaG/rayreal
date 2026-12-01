@@ -86,6 +86,7 @@ export default function ListingsPage() {
         path={canonicalPath}
         image={cld(results[0]?.images?.[0]?.url, 1200)}
         description={`${loading ? 'Browse' : `Browse ${results.length}`} ${heading.toLowerCase()} with Ray Realty — prices in LKR, extent in perches, clear deeds. Enquire instantly on WhatsApp.`}
+        keywords={[heading, filters.district && `land in ${filters.district}`, filters.type, filters.landUse, 'Ray Realty Sri Lanka', 'clear deeds'].filter(Boolean).join(', ')}
         jsonLd={[
           breadcrumbLd([['Home', '/'], ['Properties', '/listings'], ...(filters.type || filters.district ? [[heading, canonicalPath]] : [])]),
           {

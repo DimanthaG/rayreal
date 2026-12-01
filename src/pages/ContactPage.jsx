@@ -16,7 +16,8 @@ export default function ContactPage() {
       <Seo
         title="Contact us"
         path="/contact"
-        description="Call, WhatsApp or visit Ray Realty at 86, Old Kottawa Road, Mirihana, Nugegoda. Property sales: +94 77 772 7527 · sales@raytronics.lk"
+        description="Call, WhatsApp or visit Ray Realty at 86, Old Kottawa Road, Mirihana, Nugegoda. Office: +94 11 281 3808 / +94 71 472 7527 · Sales: +94 77 772 7527 · sales@raytronics.lk"
+        keywords="Ray Realty contact, Ray Realty Nugegoda, Raytronics real estate Sri Lanka, property advisor Sri Lanka"
         jsonLd={[
           breadcrumbLd([['Home', '/'], ['Contact', '/contact']]),
           {
@@ -26,7 +27,10 @@ export default function ContactPage() {
             url: `${config.siteUrl}/contact`,
             mainEntity: {
               '@id': `${config.siteUrl}/#organization`,
-              contactPoint: company.contacts.map((c) => ({ '@type': 'ContactPoint', telephone: c.phone, contactType: 'sales', areaServed: 'LK', availableLanguage: ['English', 'Sinhala'] })),
+              contactPoint: [
+                ...company.contacts.map((c) => ({ '@type': 'ContactPoint', telephone: c.phone, contactType: 'sales', areaServed: 'LK', availableLanguage: ['English', 'Sinhala'] })),
+                ...company.officeNumbers.map((phone) => ({ '@type': 'ContactPoint', telephone: phone, contactType: 'customer service', areaServed: 'LK', availableLanguage: ['English', 'Sinhala'] })),
+              ],
             },
           },
         ]}
@@ -48,7 +52,9 @@ export default function ContactPage() {
               {company.contacts.map((t) => (
                 <li key={t.phone}><a href={telLink(t.phone)} className="text-navy hover:underline">{pretty(t.phone)}</a> <span className="text-sm text-muted">· {t.role}</span></li>
               ))}
-              <li><a href={telLink(company.office)} className="text-navy hover:underline">{pretty(company.office)}</a> <span className="text-sm text-muted">· Head office</span></li>
+              {company.officeNumbers.map((phone) => (
+                <li key={phone}><a href={telLink(phone)} className="text-navy hover:underline">{pretty(phone)}</a> <span className="text-sm text-muted">· Office</span></li>
+              ))}
             </ul>
           </div>
           <div className="rounded-[1.75rem] bg-powder p-7">

@@ -52,6 +52,7 @@ export default function HomePage() {
     <>
       <Seo
         path="/"
+        keywords="land for sale in Sri Lanka, property for sale Sri Lanka, houses for sale Colombo, Gampaha, Kandy, Galle, clear deeds Sinnakkara, Ray Realty, Raytronics Group"
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'WebSite',

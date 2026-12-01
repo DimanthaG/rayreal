@@ -28,6 +28,7 @@ export const company = {
   groupUrl: 'https://www.raytronics.lk/',
   address: ['86, Old Kottawa Road', 'Mirihana, Nugegoda', 'Sri Lanka'],
   office: '+94112813808',
+  officeNumbers: ['+94112813808', '+94714727527'],
   // Ray Realty sales contacts
   contacts: [
     { name: 'Dr. K H Lasantha Goonewardena', role: 'Managing Director', phone: '+94777727527' },

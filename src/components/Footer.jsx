@@ -39,6 +39,17 @@ export default function Footer() {
                   <span className="block text-xs text-white/45">{t.role}</span>
                 </li>
               ))}
+              <li>
+                <div className="flex flex-wrap gap-x-2">
+                  {company.officeNumbers.map((phone, i) => (
+                    <span key={phone}>
+                      {i > 0 && <span className="mr-2 text-white/40">/</span>}
+                      <a href={telLink(phone)} className="hover:text-powder">{prettyPhone(phone)}</a>
+                    </span>
+                  ))}
+                </div>
+                <span className="block text-xs text-white/45">Office</span>
+              </li>
               <li><a href={`mailto:${config.email}`} className="hover:text-powder">{config.email}</a></li>
               <li className="text-white/60">{company.address.join(', ')}</li>
             </ul>
