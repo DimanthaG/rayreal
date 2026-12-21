@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
-import { Menu, Phone, X } from 'lucide-react';
+import { Menu, Phone, Snowflake, X } from 'lucide-react';
 import { Logo, WhatsAppIcon } from './ui';
 import { telLink, whatsappLink } from '../lib/whatsapp';
 
@@ -15,7 +15,21 @@ const NAV = [
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [snowOn, setSnowOn] = useState(() => (typeof window !== 'undefined' && window.Snow ? window.Snow.isOn() : true));
   const location = useLocation();
+
+  useEffect(() => {
+    const sync = () => setSnowOn(Boolean(window.Snow?.isOn()));
+    sync();
+    window.addEventListener('snow:change', sync);
+    return () => window.removeEventListener('snow:change', sync);
+  }, []);
+
+  const toggleSnow = () => {
+    if (!window.Snow) return;
+    if (window.Snow.isOn()) window.Snow.off();
+    else window.Snow.on();
+  };
 
   useEffect(() => {
     setOpen(false);
@@ -53,6 +67,19 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleSnow}
+            aria-pressed={snowOn}
+            title={snowOn ? 'Turn snow off' : 'Let it snow'}
+            aria-label={snowOn ? 'Turn snow off' : 'Let it snow'}
+            className={clsx(
+              'grid h-10 w-10 place-items-center rounded-full transition',
+              snowOn ? 'bg-powder text-navy ring-1 ring-navy/20 hover:bg-powder-soft' : 'bg-ice text-muted hover:bg-powder hover:text-navy',
+            )}
+          >
+            <Snowflake className="h-4 w-4" />
+          </button>
           <a href={telLink()} className="grid h-10 w-10 place-items-center rounded-full bg-ice text-navy transition hover:bg-powder" aria-label="Call Ray Realty">
             <Phone className="h-4 w-4" />
           </a>

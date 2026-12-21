@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import clsx from 'clsx';
-import { ExternalLink, LayoutGrid, LogOut, Plus } from 'lucide-react';
+import { ExternalLink, LayoutGrid, LogOut, Plus, Snowflake } from 'lucide-react';
 import Seo from '../../components/Seo';
 import { Logo } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +9,21 @@ import { isDemo } from '../../config';
 
 export default function AdminLayout() {
   const { user, signOut } = useAuth();
+  const [snowOn, setSnowOn] = useState(() => (typeof window !== 'undefined' && window.Snow ? window.Snow.isOn() : true));
+
+  useEffect(() => {
+    const sync = () => setSnowOn(Boolean(window.Snow?.isOn()));
+    sync();
+    window.addEventListener('snow:change', sync);
+    return () => window.removeEventListener('snow:change', sync);
+  }, []);
+
+  const toggleSnow = () => {
+    if (!window.Snow) return;
+    if (window.Snow.isOn()) window.Snow.off();
+    else window.Snow.on();
+  };
+
   return (
     <div className="min-h-screen bg-ice">
       <Seo title="Admin" noindex />
@@ -26,6 +42,19 @@ export default function AdminLayout() {
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleSnow}
+              aria-pressed={snowOn}
+              title={snowOn ? 'Turn snow off' : 'Let it snow'}
+              aria-label={snowOn ? 'Turn snow off' : 'Let it snow'}
+              className={clsx(
+                'grid h-9 w-9 place-items-center rounded-full transition',
+                snowOn ? 'bg-powder text-navy ring-1 ring-navy/20 hover:bg-powder-soft' : 'bg-ice text-muted hover:bg-powder hover:text-navy',
+              )}
+            >
+              <Snowflake className="h-4 w-4" />
+            </button>
             <Link to="/admin/properties/new" className="hidden items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white transition hover:bg-navy-700 sm:flex">
               <Plus className="h-4 w-4" /> Add property
             </Link>
