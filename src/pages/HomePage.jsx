@@ -76,7 +76,7 @@ export default function HomePage() {
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-red" />A Raytronics Group company · since 1993
               </span>
               <div>
-                <h1 className="max-w-[13ch] animate-rise text-[44px] font-light leading-[1.02] tracking-tightest sm:text-6xl xl:text-[70px]" style={{ animationDelay: '80ms' }}>
+                <h1 className="max-w-[13ch] animate-rise text-[44px] font-light leading-[1.02] tracking-tightest sm:text-6xl sm:leading-none xl:text-[70px]" style={{ animationDelay: '80ms' }}>
                   Buy land in Sri&nbsp;Lanka with clear deeds, <span className="text-powder/80">not guesswork.</span>
                 </h1>
                 <p className="mt-6 max-w-md animate-rise text-[16px] leading-relaxed text-white/70" style={{ animationDelay: '160ms' }}>
@@ -105,7 +105,7 @@ export default function HomePage() {
                 decoding="async"
                 className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-900/65 via-navy-900/10 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t/srgb from-navy-900/65 via-navy-900/10 to-transparent" />
               <div className="absolute left-4 top-4">
                 <span className="chip bg-white/90 text-navy backdrop-blur">Verified deeds · Sri Lanka</span>
               </div>
@@ -380,7 +380,7 @@ function DistrictExplorer({ districts, onPick }) {
         </div>
         <button type="button" onClick={() => onPick(d.name)} className="group relative min-h-[360px] overflow-hidden rounded-[1.75rem] text-left">
           <Img key={d.name} src={d.cover} alt={`Property in ${d.name}`} className="absolute inset-0 animate-fade" imgClassName="transition-transform duration-700 group-hover:scale-105" />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy-900/70 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t/srgb from-navy-900/70 to-transparent" />
           <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between text-white">
             <div>
               <div className="text-sm text-white/70">{d.count} properties</div>

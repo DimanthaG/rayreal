@@ -141,7 +141,7 @@ export default function AdminDashboard() {
           </div>
           <label className="relative sm:w-72">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, Ref ID, city, owner…" className="h-10 w-full rounded-full bg-ice pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-navy/20" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, Ref ID, city, owner…" className="h-10 w-full rounded-full bg-ice pl-10 pr-4 text-sm outline-hidden focus:ring-2 focus:ring-navy/20" />
           </label>
         </div>
 
@@ -173,7 +173,7 @@ export default function AdminDashboard() {
                       value={p.status}
                       disabled={busy[p.refId]}
                       onChange={(e) => patch(p, { status: e.target.value }, `${p.refId} marked ${e.target.value}`)}
-                      className={clsx('h-9 cursor-pointer appearance-none rounded-full pl-3 pr-8 text-xs font-medium capitalize outline-none ring-1', STATUS_STYLE[p.status])}
+                      className={clsx('h-9 cursor-pointer appearance-none rounded-full pl-3 pr-8 text-xs font-medium capitalize outline-hidden ring-1', STATUS_STYLE[p.status])}
                       aria-label={`Status of ${p.refId}`}
                     >
                       {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
@@ -255,7 +255,7 @@ export default function AdminDashboard() {
                           value={p.status}
                           disabled={busy[p.refId]}
                           onChange={(e) => patch(p, { status: e.target.value }, `${p.refId} marked ${e.target.value}`)}
-                          className={clsx('cursor-pointer appearance-none rounded-full py-1.5 pl-3 pr-8 text-xs font-medium capitalize outline-none ring-1', STATUS_STYLE[p.status])}
+                          className={clsx('cursor-pointer appearance-none rounded-full py-1.5 pl-3 pr-8 text-xs font-medium capitalize outline-hidden ring-1', STATUS_STYLE[p.status])}
                           aria-label={`Status of ${p.refId}`}
                         >
                           {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
@@ -309,7 +309,7 @@ export default function AdminDashboard() {
       </div>
 
       {confirm && (
-        <div className="fixed inset-0 z-50 grid animate-fade place-items-center bg-navy-900/40 p-4 backdrop-blur-sm" onClick={() => setConfirm(null)}>
+        <div className="fixed inset-0 z-50 grid animate-fade place-items-center bg-navy-900/40 p-4 backdrop-blur-xs" onClick={() => setConfirm(null)}>
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-lift" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             <div className="grid h-11 w-11 place-items-center rounded-full bg-brand-redSoft text-brand-red"><Trash2 className="h-5 w-5" /></div>
             <h2 className="mt-4 text-xl font-normal">Delete {confirm.refId}?</h2>
