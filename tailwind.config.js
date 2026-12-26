@@ -3,7 +3,7 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      fontFamily: { sans: ['"Inter Tight"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+      fontFamily: { sans: ['"Inter Tight"', '"Inter Tight Fallback"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
       colors: {
         navy: { DEFAULT: '#00084C', 950: '#00041F', 900: '#00052F', 800: '#00084C', 700: '#111B6E', 600: '#25308C', 500: '#3B47A6', 400: '#6C76C4' },
         ink: '#12152B',
