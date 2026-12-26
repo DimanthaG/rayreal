@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppFab from './components/WhatsAppFab';
@@ -55,14 +56,17 @@ export default function App() {
           <Route path="/property/:refId/:slug?" element={<PublicShell><PropertyPage /></PublicShell>} />
           <Route path="/about" element={<PublicShell><AboutPage /></PublicShell>} />
           <Route path="/contact" element={<PublicShell><ContactPage /></PublicShell>} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/admin"
-            element={<RequireAdmin><AdminLayout /></RequireAdmin>}
-          >
-            <Route index element={<AdminDashboard />} />
-            <Route path="properties/new" element={<PropertyEditor />} />
-            <Route path="properties/:refId" element={<PropertyEditor />} />
+          {/* Auth (and Firebase) only loads here. One provider, so login -> admin doesn't remount it. */}
+          <Route element={<AuthProvider><Outlet /></AuthProvider>}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/admin"
+              element={<RequireAdmin><AdminLayout /></RequireAdmin>}
+            >
+              <Route index element={<AdminDashboard />} />
+              <Route path="properties/new" element={<PropertyEditor />} />
+              <Route path="properties/:refId" element={<PropertyEditor />} />
+            </Route>
           </Route>
           {/* old URLs */}
           <Route path="/search" element={<Navigate to="/listings" replace />} />
