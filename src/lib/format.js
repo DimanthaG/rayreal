@@ -51,7 +51,7 @@ export function formatExtent(perches) {
   if (n < PERCHES_PER_ACRE) return `${trimNum(n)} perch${n === 1 ? '' : 'es'}`;
   const acres = Math.floor(n / PERCHES_PER_ACRE);
   const rest = Math.round((n - acres * PERCHES_PER_ACRE) * 100) / 100;
-  return `${acres} acre${acres === 1 ? '' : 's'}${rest ? ` ${trimNum(rest)} perches` : ''}`;
+  return `${acres} acre${acres === 1 ? '' : 's'}${rest ? ` ${trimNum(rest)} perch${rest === 1 ? '' : 'es'}` : ''}`;
 }
 
 export function perchesToAcres(perches) {
@@ -64,6 +64,12 @@ function trimNum(n) {
 
 export function propertyPath(p) {
   return `/property/${p.refId}/${p.slug || ''}`.replace(/\/$/, '');
+}
+
+/** Drops leading emoji/symbols from a listing title (any script). middleware.js has a copy. */
+export function cleanTitle(title) {
+  const s = String(title || '');
+  return s.replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}"'#]+/u, '') || s;
 }
 
 export function statusLabel(s) {

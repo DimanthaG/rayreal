@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  formatCompact, formatExtent, formatLKR, formatLKRShort, locationLabel, perchesToAcres, priceParts, propertyPath, statusLabel,
+  cleanTitle, formatCompact, formatExtent, formatLKR, formatLKRShort, locationLabel, perchesToAcres, priceParts, propertyPath, statusLabel,
 } from '../src/lib/format';
 
 describe('formatLKR', () => {
@@ -72,14 +72,35 @@ describe('extent', () => {
     expect(formatExtent(480)).toBe('3 acres');
     expect(formatExtent(508)).toBe('3 acres 28 perches');
   });
-  // KNOWN BUG: prints "1 acre 1 perches". Change to `it` once fixed.
-  it.fails('uses the singular for a one-perch remainder', () => {
+  it('uses the singular for a one-perch remainder', () => {
     expect(formatExtent(161)).toBe('1 acre 1 perch');
+    expect(formatExtent(321)).toBe('2 acres 1 perch');
+    expect(formatExtent(161.5)).toBe('1 acre 1.5 perches');
+    expect(formatExtent(171)).toBe('1 acre 11 perches');
   });
   it('converts perches to acres', () => {
     expect(perchesToAcres(80)).toBe(0.5);
     expect(perchesToAcres(100)).toBe(0.63);
     expect(perchesToAcres(null)).toBeNull();
+  });
+});
+
+describe('cleanTitle', () => {
+  it.each([
+    ['🏡 Prime land', 'Prime land'],
+    ['⭐️ ✅ 👉🏽 Prime land', 'Prime land'], // variation selectors and skin tones go too
+    ['🇱🇰 - *** Prime land', 'Prime land'],
+    ['🏡 නුගේගොඩ ඉඩම', 'නුගේගොඩ ඉඩම'],
+    ['📍யாழ்ப்பாணம் காணி', 'யாழ்ப்பாணம் காணி'],
+    ['“Sea view” villa', '“Sea view” villa'],
+    ['"Corner" block', '"Corner" block'],
+    ['#1 land in Kandy', '#1 land in Kandy'],
+    ['[New] house', '[New] house'],
+    ['🔥 (Urgent) 10P', '(Urgent) 10P'],
+  ])('cleans %s', (input, out) => expect(cleanTitle(input)).toBe(out));
+  it('keeps the original rather than returning nothing', () => {
+    expect(cleanTitle('🏡✨')).toBe('🏡✨');
+    expect(cleanTitle(undefined)).toBe('');
   });
 });
 

@@ -14,14 +14,23 @@ describe('toIntl', () => {
   it('falls back to the office number when there are no digits', () => {
     for (const n of ['', null, undefined, 'call us']) expect(toIntl(n)).toBe('94777727527');
   });
-  // KNOWN BUG: gives 94094777727527, which reaches nobody. Change to `it` once fixed.
-  it.fails('handles the 00 international prefix', () => {
+  it('handles the 00 international prefix', () => {
     expect(toIntl('0094 77 772 7527')).toBe('94777727527');
+    expect(toIntl('0094 (0)77 772 7527')).toBe('94777727527');
   });
-  // KNOWN BUG: gives 940777727527. Change to `it` once fixed.
-  it.fails('handles the "+94 (0)77" way of writing a number', () => {
+  it('handles the "+94 (0)77" way of writing a number', () => {
     expect(toIntl('+94 (0)77 772 7527')).toBe('94777727527');
   });
+  it('only drops a 0 after 94 when the length shows it is a trunk zero', () => {
+    expect(toIntl('94077772')).toBe('94077772');
+    expect(toIntl('940771234')).toBe('94940771234'); // a 9-digit local number that happens to start 940
+  });
+  it.each([
+    ['+1 415 555 2671', '14155552671'],
+    ['+44 7911 123456', '447911123456'],
+    ['0044 7911 123456', '447911123456'],
+    ['+61 412 345 678', '61412345678'],
+  ])('leaves the foreign number %s alone', (n, out) => expect(toIntl(n)).toBe(out));
 });
 
 describe('inquiry link', () => {

@@ -3,10 +3,13 @@ import { locationLabel, priceParts, propertyPath } from './format';
 
 const digits = (n) => String(n || '').replace(/\D/g, '');
 
-/** Normalises a Sri Lankan number (077…, +94 77…, 94…) to 9477…  */
+/** Normalises a Sri Lankan number (077…, +94 77…, 0094 77…, 94…) to 9477…  */
 export function toIntl(n) {
   let d = digits(n);
-  if (d.startsWith('0')) d = `94${d.slice(1)}`;
+  if (d.startsWith('00')) d = d.slice(2); // international dialling prefix
+  else if (d.startsWith('0')) d = `94${d.slice(1)}`;
+  // "+94 (0)77…": only a trunk 0 makes 94 + number 12 digits long.
+  if (d.length === 12 && d.startsWith('940')) d = `94${d.slice(3)}`;
   if (d.length === 9) d = `94${d}`;
   return d || config.whatsapp;
 }
