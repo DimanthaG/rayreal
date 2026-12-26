@@ -6,6 +6,7 @@ import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider } from './context/AuthContext';
 import { config } from './config';
+import './assets/fonts/inter-tight.css';
 import './index.css';
 import { wakeApi } from './lib/api';
 
