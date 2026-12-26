@@ -37,10 +37,16 @@ by the API checking the admin's ID token.
 
 | Concern | Where |
 |---|---|
-| Listings data | `rayreal-backend` → Firestore (`GET /api/properties`) |
+| Listings data | `rayreal-backend` → Firestore (`GET /api/properties`); cached on Vercel's CDN, see below |
 | Admin auth | Firebase Auth (email/password) + `admin` custom claim, verified by the API |
 | Photos | Browser resizes to ≤2000px WebP → uploads directly to Firebase Storage `properties/{refId}/…` → URL saved on the listing |
 | WhatsApp leads | `wa.me` links pre-filled with title, location, price, Ref ID and URL |
+
+**Edge cache (Vercel only):** the functions in `api/` proxy the two public reads so Vercel's CDN can cache them
+(fresh for 60 s, then served stale for up to a day while it refetches), so visitors rarely wait for the API to wake.
+Visitors can therefore see a change a little late; the browser an admin edited from reads the API directly for the
+next day. Other hosts, and any bad answer from `/api`, use the API directly. `API_BASE_URL` / `VITE_API_BASE_URL`
+pick the upstream; `VITE_EDGE_CACHE=false` turns it off.
 
 API contract: see the comment at the top of `src/lib/api.js`.
 
