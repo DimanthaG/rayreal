@@ -4,12 +4,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppFab from './components/WhatsAppFab';
 import Spinner from './components/Spinner';
-import HomePage from './pages/HomePage';
-import ListingsPage from './pages/ListingsPage';
-import PropertyPage from './pages/PropertyPage';
-import AboutPage from './pages/AboutPage';
-import ContactPage from './pages/ContactPage';
-import NotFoundPage from './pages/NotFoundPage';
+import { AboutPage, ContactPage, HomePage, ListingsPage, NotFoundPage, PropertyPage, preloadPages } from './pages/lazyPages';
 import { useAuth } from './context/AuthContext';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -37,7 +32,9 @@ function PublicShell({ children }) {
   return (
     <>
       <Header />
-      <main className="min-h-[70vh]">{children}</main>
+      <main className="min-h-[70vh]">
+        <Suspense fallback={<Spinner full />}>{children}</Suspense>
+      </main>
       <Footer />
       <WhatsAppFab />
     </>
@@ -45,6 +42,7 @@ function PublicShell({ children }) {
 }
 
 export default function App() {
+  useEffect(preloadPages, []);
   return (
     <>
       <ScrollToTop />
