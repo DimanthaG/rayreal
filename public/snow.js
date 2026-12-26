@@ -3,6 +3,9 @@
  *
  * - Default: ON on every device (phones, tablets, desktops) so visitors always see snow
  *   immediately; users can turn it off anytime via the header snowflake button.
+ *   Exception: with prefers-reduced-motion and no stored choice, it starts OFF.
+ * - Each flake is a small element with one endlessly looping Web Animations transform, so the
+ *   browser's compositor does the per-frame work and no script runs while snow falls.
  * - Remembers the user's choice in localStorage ('snow' = 'on' | 'off').
  * - Exposes window.Snow = { on, off, toggle, isOn, isSeason }.
  */
@@ -12,36 +15,16 @@
   var STORAGE_KEY = 'snow';
   var DEFAULT_ALWAYS_ON = true; // Snow starts ON by default on every device unless user turns it off
 
-  var canvas = null;
-  var ctx = null;
+  var LOOP = 90; // seconds; wind and every flake's path repeat on this shared cycle
+  var KEYFRAME_STEP = 0.75; // seconds of fall between path keyframes
+
+  var layer = null;
   var flakes = [];
   var running = false;
-  var rafId = 0;
-  var lastTime = 0;
-  var elapsed = 0;
   var width = 0;
   var height = 0;
-  var dpr = 1;
   var resizeTimer = 0;
-  var sprites = {};
-
-  function getSprite(rgb) {
-    if (sprites[rgb]) return sprites[rgb];
-    var size = 32;
-    var half = size / 2;
-    var off = document.createElement('canvas');
-    off.width = size;
-    off.height = size;
-    var octx = off.getContext('2d');
-    var grad = octx.createRadialGradient(half, half, 0, half, half, half);
-    grad.addColorStop(0, 'rgba(' + rgb + ', 1)');
-    grad.addColorStop(0.55, 'rgba(' + rgb + ', 0.78)');
-    grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
-    octx.fillStyle = grad;
-    octx.fillRect(0, 0, size, size);
-    sprites[rgb] = off;
-    return off;
-  }
+  var themeObserver = null;
 
   function readPref() {
     try {
@@ -72,6 +55,7 @@
     var pref = readPref();
     if (pref === 'on') return true;
     if (pref === 'off') return false;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
     return DEFAULT_ALWAYS_ON ? true : isSeason();
   }
 
@@ -82,7 +66,7 @@
     return Math.round(50 + ratio * 100);
   }
 
-  function makeFlake(randomY) {
+  function makeFlake() {
     // Power curve: mostly small flakes, a few larger foreground flakes
     var sizeT = Math.pow(Math.random(), 2.2);
     var radius = 1.4 + sizeT * 3.8; // 1.4px – 5.2px
@@ -95,8 +79,6 @@
     var windScale = 0.55 + sizeT * 0.7;
 
     return {
-      x: Math.random() * (width || window.innerWidth || 1024),
-      y: randomY ? Math.random() * (height || window.innerHeight || 768) : -radius - 4 - Math.random() * 24,
       r: radius,
       opacity: opacity,
       speedY: speedY,
@@ -104,18 +86,116 @@
       swayFreq: swayFreq,
       phase: phase,
       windScale: windScale,
+      offset: Math.random(), // where in its first fall the flake starts (0 = top)
+      falls: 0, // whole falls per LOOP, set once the viewport height is known
+      dist: 0,
+      starts: [], // horizontal entry point of each fall, as a fraction of the width
     };
+  }
+
+  /** Slow, organic wind gust that shifts smoothly over time. Periodic over LOOP. */
+  function windAt(t) {
+    var w = (Math.PI * 2 * t) / LOOP;
+    return Math.sin(w * 3) * 14 + Math.sin(w + 1.3) * 10;
+  }
+
+  /** Build one LOOP of a flake's motion and hand it to the compositor. */
+  function animate(f, time) {
+    var dist = height + 8 + f.r * 2; // from just above the viewport to just below it
+    // Re-time only on big height changes (rotation), so a mobile URL bar doesn't make flakes jump
+    if (!f.falls || Math.abs(dist / f.dist - 1) > 0.25) {
+      var falls = Math.max(1, Math.round((f.speedY * LOOP) / dist));
+      if (f.falls) {
+        f.offset = (((f.offset + ((f.falls - falls) * time) / LOOP) % 1) + 1) % 1;
+      }
+      f.falls = falls;
+      f.dist = dist;
+      while (f.starts.length < falls) f.starts.push(Math.random());
+    }
+
+    var fallTime = LOOP / f.falls;
+    var steps = Math.ceil(fallTime / KEYFRAME_STEP);
+    var dt = fallTime / steps;
+    var first = (1 - f.offset) * fallTime; // first moment the flake re-enters at the top
+    var top = -f.r - 4;
+    var path = [];
+    var x;
+
+    function add(t, px, progress) {
+      path.push({ t: t, x: px, y: top + dist * progress });
+    }
+
+    for (var n = 0; n < f.falls; n++) {
+      var t0 = first + n * fallTime;
+      x = f.starts[n] * width;
+      add(t0, x, 0);
+      for (var i = 1; i <= steps; i++) {
+        var t = t0 + (i - 0.5) * dt;
+        var sway = Math.cos(t * f.swayFreq + f.phase) * f.swayAmp;
+        x += (windAt(t) * f.windScale + sway) * dt;
+        add(t0 + i * dt, x, i / steps);
+        // Wrap smoothly around left/right edges (two keyframes at one time = instant jump)
+        var wrapped = x;
+        if (x - f.r > width + 8) wrapped = -f.r - 4;
+        else if (x + f.r < -8) wrapped = width + f.r + 4;
+        if (wrapped !== x) {
+          x = wrapped;
+          add(t0 + i * dt, x, i / steps);
+        }
+      }
+    }
+
+    // The path runs from `first` to `first + LOOP`; cut it at LOOP and move the tail to the front
+    var cut = 1;
+    while (cut < path.length - 1 && path[cut].t < LOOP) cut++;
+    var a = path[cut - 1];
+    var b = path[cut];
+    var k = b.t > a.t ? (LOOP - a.t) / (b.t - a.t) : 0;
+    var seam = { t: LOOP, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+    var tail = [seam].concat(path.slice(cut)).map(function (p) {
+      return { t: p.t - LOOP, x: p.x, y: p.y };
+    });
+    var last = 0;
+    var keyframes = tail.concat(path.slice(0, cut), seam).map(function (p) {
+      last = Math.min(1, Math.max(last, p.t / LOOP)); // never step back by a rounding error
+      return {
+        offset: last,
+        transform: 'translate3d(' + (p.x - f.r).toFixed(1) + 'px,' + (p.y - f.r).toFixed(1) + 'px,0)',
+      };
+    });
+
+    if (f.anim) f.anim.cancel();
+    f.anim = f.el.animate(keyframes, { duration: LOOP * 1000, iterations: Infinity });
+    f.anim.currentTime = time * 1000;
+    if (document.hidden) f.anim.pause();
+  }
+
+  function addFlake() {
+    var f = makeFlake();
+    var el = document.createElement('div');
+    var size = (f.r * 2).toFixed(2) + 'px';
+    el.style.position = 'absolute';
+    el.style.left = '0';
+    el.style.top = '0';
+    el.style.width = size;
+    el.style.height = size;
+    el.style.opacity = f.opacity.toFixed(2);
+    el.style.background =
+      'radial-gradient(closest-side, rgb(var(--snow)), rgba(var(--snow), 0.78) 55%, rgba(var(--snow), 0))';
+    layer.appendChild(el);
+    f.el = el;
+    flakes.push(f);
   }
 
   function syncFlakeCount() {
     var want = targetFlakeCount(width, height);
-    if (flakes.length < want) {
-      var initial = flakes.length === 0;
-      while (flakes.length < want) {
-        flakes.push(makeFlake(initial || Math.random() < 0.7));
-      }
-    } else if (flakes.length > want) {
-      flakes.length = want;
+    while (flakes.length < want) {
+      addFlake();
+    }
+    while (flakes.length > want) {
+      var f = flakes.pop();
+      if (f.anim) f.anim.cancel();
+      layer.removeChild(f.el);
     }
   }
 
@@ -145,55 +225,60 @@
     return false;
   }
 
-  function ensureCanvas() {
-    if (canvas && canvas.isConnected) return;
-    canvas = document.createElement('canvas');
-    canvas.id = 'ray-snow-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.position = 'fixed';
-    canvas.style.inset = '0';
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.style.pointerEvents = 'none';
-    canvas.style.userSelect = 'none';
-    canvas.style.zIndex = '45';
-    document.body.appendChild(canvas);
-    ctx = canvas.getContext('2d');
+  // Read the theme only when it can have changed, not every frame
+  function applyTheme() {
+    if (layer) layer.style.setProperty('--snow', isDarkTheme() ? '255, 255, 255' : '150, 178, 214');
+  }
+
+  function ensureLayer() {
+    if (layer && layer.isConnected) return;
+    removeLayer();
+    layer = document.createElement('div');
+    layer.id = 'ray-snow-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.position = 'fixed';
+    layer.style.inset = '0';
+    layer.style.overflow = 'hidden';
+    layer.style.pointerEvents = 'none';
+    layer.style.userSelect = 'none';
+    layer.style.zIndex = '45';
+    document.body.appendChild(layer);
+    applyTheme();
+    themeObserver = new MutationObserver(applyTheme);
+    var opts = { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] };
+    themeObserver.observe(document.documentElement, opts);
+    themeObserver.observe(document.body, opts);
     resize();
   }
 
-  function removeCanvas() {
-    if (canvas && canvas.parentNode) {
-      canvas.parentNode.removeChild(canvas);
+  function removeLayer() {
+    if (themeObserver) themeObserver.disconnect();
+    themeObserver = null;
+    for (var i = 0; i < flakes.length; i++) {
+      if (flakes[i].anim) flakes[i].anim.cancel();
     }
-    canvas = null;
-    ctx = null;
+    flakes = [];
+    if (layer && layer.parentNode) {
+      layer.parentNode.removeChild(layer);
+    }
+    layer = null;
   }
 
   function resize() {
-    if (!canvas || !ctx) return;
+    if (!layer) return;
     var nextW = window.innerWidth || document.documentElement.clientWidth || 1024;
     var nextH = window.innerHeight || document.documentElement.clientHeight || 768;
-    var prevW = width || nextW;
-    var prevH = height || nextH;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // A mobile URL bar sliding in and out only changes the height a little: keep the paths as they
+    // are (they already reach the taller size) instead of rebuilding them mid-scroll
+    if (flakes.length && nextW === width && nextH <= height && height - nextH < 150) return;
     width = nextW;
     height = nextH;
 
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    // Keep existing flakes distributed proportionally on viewport resize
-    if (flakes.length && prevW > 0 && prevH > 0) {
-      var sx = width / prevW;
-      var sy = height / prevH;
-      for (var i = 0; i < flakes.length; i++) {
-        flakes[i].x *= sx;
-        flakes[i].y *= sy;
-      }
-    }
+    // All flakes share one clock so the wind stays in step across them
+    var current = flakes.length && flakes[0].anim ? flakes[0].anim.currentTime : 0;
+    var time = ((current || 0) / 1000) % LOOP;
     syncFlakeCount();
+    for (var i = 0; i < flakes.length; i++) animate(flakes[i], time);
   }
 
   function scheduleResize() {
@@ -202,68 +287,12 @@
     resizeTimer = setTimeout(resize, 120);
   }
 
-  function tick(now) {
-    if (!running || document.hidden) {
-      rafId = 0;
-      return;
-    }
-    if (!lastTime) lastTime = now;
-    // Delta time in seconds (clamped to avoid large jumps after tab resume)
-    var dt = Math.min((now - lastTime) / 1000, 0.1);
-    lastTime = now;
-    elapsed += dt;
-
-    if (!ctx || !canvas) {
-      rafId = 0;
-      return;
-    }
-
-    ctx.clearRect(0, 0, width, height);
-
-    // Read theme each frame so theme switches take effect immediately
-    var rgb = isDarkTheme() ? '255, 255, 255' : '150, 178, 214';
-    var sprite = getSprite(rgb);
-
-    // Slow, organic wind gust that shifts smoothly over time
-    var wind = Math.sin(elapsed * 0.22) * 14 + Math.sin(elapsed * 0.085 + 1.3) * 10;
-
+  function setPaused(paused) {
     for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      var sway = Math.cos(elapsed * f.swayFreq + f.phase) * f.swayAmp;
-      f.y += f.speedY * dt;
-      f.x += (wind * f.windScale + sway) * dt;
-
-      // Wrap around bottom -> re-enter at top
-      if (f.y - f.r > height + 4) {
-        f.y = -f.r - 4 - Math.random() * 12;
-        f.x = Math.random() * width;
-      }
-      // Wrap smoothly around left/right edges
-      if (f.x - f.r > width + 8) {
-        f.x = -f.r - 4;
-      } else if (f.x + f.r < -8) {
-        f.x = width + f.r + 4;
-      }
-
-      var diam = f.r * 2;
-      ctx.globalAlpha = f.opacity;
-      ctx.drawImage(sprite, f.x - f.r, f.y - f.r, diam, diam);
-    }
-    ctx.globalAlpha = 1;
-
-    rafId = window.requestAnimationFrame(tick);
-  }
-
-  function startLoop() {
-    if (!running || document.hidden || rafId) return;
-    lastTime = 0;
-    rafId = window.requestAnimationFrame(tick);
-  }
-
-  function stopLoop() {
-    if (rafId) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
+      var anim = flakes[i].anim;
+      if (!anim) continue;
+      if (paused) anim.pause();
+      else anim.play();
     }
   }
 
@@ -284,8 +313,7 @@
     running = true;
     var boot = function () {
       if (!running) return;
-      ensureCanvas();
-      startLoop();
+      ensureLayer();
       notify();
     };
     if (document.body) boot();
@@ -295,18 +323,12 @@
   function disable(persist) {
     if (persist) writePref('off');
     running = false;
-    stopLoop();
-    flakes = [];
-    removeCanvas();
+    removeLayer();
     notify();
   }
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      stopLoop();
-    } else if (running) {
-      startLoop();
-    }
+    setPaused(document.hidden);
   });
 
   window.addEventListener('resize', scheduleResize, { passive: true });
