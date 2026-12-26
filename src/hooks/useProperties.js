@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getProperty, listProperties } from '../lib/api';
+import { bypassEdgeCache, getProperty, listProperties } from '../lib/api';
 
 // Listings are cached in memory and in the browser (localStorage), so returning visitors see
 // properties instantly — even while the API is waking up — and fresh data replaces them a moment later.
@@ -30,6 +30,7 @@ let inflight = null;
 export function invalidatePropertyCache() {
   cache = null;
   fresh = false;
+  bypassEdgeCache(); // the CDN copy predates the change
   try {
     localStorage.removeItem(STORE_KEY);
   } catch {

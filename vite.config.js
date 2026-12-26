@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: process.env.VITE_BASE || '/',
+  define: { __ON_VERCEL__: JSON.stringify(Boolean(process.env.VERCEL)) }, // see EDGE in src/lib/api.js
   build: {
     rollupOptions: {
       output: {

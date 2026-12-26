@@ -101,13 +101,61 @@ const stats = (list) => ({
   featured: list.filter((p) => p.featured).length,
 });
 
+/* ───────────── edge cache ───────────── */
+// On Vercel, public reads go to the same-origin /api functions, which the CDN caches.
+/* global __ON_VERCEL__ -- set in vite.config.js */
+const edgeSetting = import.meta.env.VITE_EDGE_CACHE;
+const EDGE = edgeSetting === 'true' || (edgeSetting !== 'false' && __ON_VERCEL__);
+
+// After an admin change this browser reads the API directly for as long as the CDN may still hold
+// an old copy (60 s fresh + 1 day stale), so the admin never sees their edit undone.
+const BYPASS_KEY = 'rr-edge-bypass-until';
+const BYPASS_MS = (60 + 86400) * 1000;
+let bypassUntil = 0; // used when storage is blocked
+export function bypassEdgeCache() {
+  bypassUntil = Date.now() + BYPASS_MS;
+  try {
+    localStorage.setItem(BYPASS_KEY, String(bypassUntil));
+  } catch {
+    /* kept in memory for this page load */
+  }
+}
+function bypassing() {
+  let stored = 0;
+  try {
+    stored = Number(localStorage.getItem(BYPASS_KEY)) || 0;
+  } catch {
+    /* storage blocked */
+  }
+  return Date.now() < Math.max(bypassUntil, stored);
+}
+
+/**
+ * Reads through the CDN, falling back to the API itself on anything but a valid answer — including
+ * a 404, or a static host that serves index.html for /api/*. The API then has the final say.
+ */
+async function publicRead(path, isValid) {
+  if (EDGE && !bypassing()) {
+    try {
+      const res = await fetch(path, { headers: { Accept: 'application/json' } });
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+        const data = await res.json();
+        if (isValid(data)) return data;
+      }
+    } catch {
+      /* fall back */
+    }
+  }
+  return request(path);
+}
+
 /* ───────────── public ───────────── */
 export async function listProperties() {
   if (isDemo) {
     await wait(120);
     return demo().filter((p) => p.status !== 'draft');
   }
-  const data = await request('/api/properties');
+  const data = await publicRead('/api/properties', (d) => Array.isArray(d?.items) && d.items.every((p) => typeof p?.refId === 'string'));
   return data.items || [];
 }
 
@@ -118,7 +166,10 @@ export async function getProperty(refId) {
     if (!p) throw new ApiError('Property not found', 404);
     return p;
   }
-  return request(`/api/properties/${encodeURIComponent(refId)}`);
+  return publicRead(
+    `/api/properties/${encodeURIComponent(refId)}`,
+    (p) => String(p?.refId).toLowerCase() === String(refId).toLowerCase(),
+  );
 }
 
 /* ───────────── admin ───────────── */
