@@ -10,7 +10,7 @@ import { ArrowLink, EmptyState, Img, Reveal, SectionHead, WhatsAppIcon } from '.
 import BrandArt from '../components/BrandArt';
 import { filterProperties, useProperties, useSlow } from '../hooks/useProperties';
 import SlowNotice from '../components/SlowNotice';
-import { formatExtent, formatLKR, locationLabel, priceParts, propertyPath } from '../lib/format';
+import { cleanTitle, formatExtent, formatLKR, locationLabel, priceParts, propertyPath } from '../lib/format';
 import { telLink, whatsappLink } from '../lib/whatsapp';
 import { config } from '../config';
 
@@ -314,7 +314,7 @@ function FeaturedShowcase({ list }) {
           <div className="flex flex-col justify-between rounded-[1.5rem] bg-white/[0.06] p-6 sm:p-8">
             <div>
               <div className="text-xs uppercase tracking-wide text-white/40">{p.refId} · {p.propertyType}</div>
-              <h3 className="mt-3 text-2xl font-light leading-snug tracking-tight sm:text-[28px]">{(p.title || '').replace(/^[^\w(]+/u, '')}</h3>
+              <h3 className="mt-3 text-2xl font-light leading-snug tracking-tight sm:text-[28px]">{cleanTitle(p.title)}</h3>
               <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/60">{(p.description || '').replace(/\n+/g, ' ')}</p>
             </div>
             <dl className="mt-8 grid grid-cols-2 gap-x-6 border-t border-white/10">

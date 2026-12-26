@@ -29,9 +29,15 @@ export function shareImage(url) {
   return url.replace('/image/upload/', '/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/');
 }
 
+/** Same as cleanTitle in src/lib/format.js (kept here so the edge bundle has no imports). Exported for tests. */
+export function cleanTitle(title) {
+  const s = String(title || '');
+  return s.replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}"'#]+/u, '') || s;
+}
+
 /** Returns the page HTML with this listing's tags in <head>. Exported for tests. */
 export function injectMeta(html, p, pageUrl) {
-  const title = `${String(p.title || 'Property').replace(/^[^\w(]+/u, '')} — ${priceText(p)} | Ray Realty`;
+  const title = `${cleanTitle(p.title || 'Property')} — ${priceText(p)} | Ray Realty`;
   const where = [p.city, p.district && `${p.district} District`].filter(Boolean).join(', ') || 'Sri Lanka';
   const extent = p.extentPerches ? `${p.extentPerches} perches · ` : '';
   const desc = `${p.propertyType || 'Property'} for sale in ${where}. ${extent}${String(p.description || '').replace(/\s+/g, ' ')}`.slice(0, 160);
@@ -56,11 +62,12 @@ export function injectMeta(html, p, pageUrl) {
   // Drop the defaults these replace, then insert ours.
   const replaced = /(name="(description|twitter:title|twitter:description|twitter:image|twitter:image:alt)"|property="og:(type|logo|title|description|url|image|image:alt|image:width|image:height)"|rel="canonical")/;
   const cleaned = html
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
+    // Replacer functions: listing text may contain "$&", "$$"… which a replacement string would expand.
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>`)
     .split('\n')
     .filter((line) => !(/<(meta|link) data-rh="true"/.test(line) && replaced.test(line)))
     .join('\n');
-  return cleaned.replace('</head>', `    ${tags}\n  </head>`);
+  return cleaned.replace('</head>', () => `    ${tags}\n  </head>`);
 }
 
 export default async function middleware(request) {

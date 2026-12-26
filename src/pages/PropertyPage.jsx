@@ -13,7 +13,7 @@ import MapEmbed from '../components/MapEmbed';
 import PropertyCard from '../components/PropertyCard';
 import { EmptyState, Img, StatusBadge, WhatsAppIcon } from '../components/ui';
 import { useProperties, useProperty, useSlow } from '../hooks/useProperties';
-import { formatExtent, formatLKR, formatLKRShort, locationLabel, perchesToAcres, priceParts, propertyPath } from '../lib/format';
+import { cleanTitle, formatExtent, formatLKR, formatLKRShort, locationLabel, perchesToAcres, priceParts, propertyPath } from '../lib/format';
 import { propertyUrl, telLink, whatsappLink } from '../lib/whatsapp';
 import { cld } from '../lib/image';
 import { config } from '../config';
@@ -44,6 +44,15 @@ export default function PropertyPage() {
 
   if (loading && !p) return <Spinner full label={slow ? 'Loading property — the first visit can take up to a minute…' : 'Loading property'} />;
   if (error || !p) {
+    if (error && error.status !== 404) {
+      return (
+        <div className="container-x py-24">
+          <EmptyState title="We couldn't load this property" action={<button type="button" onClick={() => window.location.reload()} className="btn-plain bg-navy text-white">Try again</button>}>
+            Please check your connection and try again.
+          </EmptyState>
+        </div>
+      );
+    }
     return (
       <div className="container-x py-24">
         <EmptyState title="This property isn't available" action={<Link to="/listings" className="btn-plain bg-navy text-white">Browse all properties</Link>}>
@@ -55,7 +64,7 @@ export default function PropertyPage() {
 
   const price = priceParts(p);
   const images = p.images || [];
-  const title = (p.title || '').replace(/^[^\w(]+/u, '');
+  const title = cleanTitle(p.title);
   const where = locationLabel(p) || p.address || 'Sri Lanka';
   const acres = p.extentPerches >= 160 ? perchesToAcres(p.extentPerches) : null;
 

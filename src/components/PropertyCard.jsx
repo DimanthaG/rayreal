@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { BedDouble, Bath, MapPin, Maximize2 } from 'lucide-react';
 import { Img, StatusBadge } from './ui';
-import { formatExtent, locationLabel, priceParts, propertyPath } from '../lib/format';
+import { cleanTitle, formatExtent, locationLabel, priceParts, propertyPath } from '../lib/format';
 
 export default function PropertyCard({ p, eager = false, className }) {
   const price = priceParts(p);
@@ -37,7 +37,7 @@ export default function PropertyCard({ p, eager = false, className }) {
           <MapPin className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{locationLabel(p) || 'Sri Lanka'}</span>
         </div>
-        <h3 className="mt-1.5 line-clamp-2 min-h-[2.6em] text-[17px] font-normal leading-snug tracking-tight text-ink">{p.title.replace(/^[^\w(]+/u, '')}</h3>
+        <h3 className="mt-1.5 line-clamp-2 min-h-[2.6em] text-[17px] font-normal leading-snug tracking-tight text-ink">{cleanTitle(p.title)}</h3>
 
         <div className="mt-4 flex items-end justify-between gap-3 border-t border-line pt-4">
           <div className="min-w-0">

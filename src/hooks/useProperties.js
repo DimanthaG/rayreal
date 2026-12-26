@@ -83,7 +83,12 @@ export function useProperty(refId) {
     setState({ item: c, loading: !c, error: null });
     getProperty(refId)
       .then((item) => alive && setState({ item, loading: false, error: null }))
-      .catch((error) => alive && setState({ item: null, loading: false, error }));
+      .catch((error) => {
+        if (!alive) return;
+        // Only a 404 means the listing is gone; if the API is asleep or offline, keep the cached copy.
+        const kept = error.status === 404 ? null : findCached(refId);
+        setState({ item: kept, loading: false, error: kept ? null : error });
+      });
     return () => { alive = false; };
   }, [refId]);
   return state;
