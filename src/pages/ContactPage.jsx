@@ -37,7 +37,7 @@ export default function ContactPage() {
       />
       <section className="container-x pb-14 pt-14 sm:pt-20">
         <span className="eyebrow">Contact</span>
-        <h1 className="display mt-3 max-w-3xl text-[38px] leading-[1.05] sm:text-6xl">Let's find the right property, <span className="soft">together.</span></h1>
+        <h1 className="display mt-3 max-w-3xl text-[38px] leading-[1.05] sm:text-6xl sm:leading-none">Let's find the right property, <span className="soft">together.</span></h1>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           <a href={whatsappLink()} target="_blank" rel="noreferrer" className="rounded-[1.75rem] bg-[#E7F8EE] p-7 transition hover:shadow-soft">
             <WhatsAppIcon className="h-6 w-6 text-[#128C4B]" />

@@ -44,9 +44,9 @@ export function Img({ src, alt = '', className, imgClassName, eager = false, siz
   }, [src]);
   return (
     <div className={clsx(!/\b(absolute|fixed)\b/.test(className || '') && 'relative', 'overflow-hidden bg-ice', className)}>
-      {state === 'loading' && <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-ice to-powder-soft" />}
+      {state === 'loading' && <div className="absolute inset-0 animate-pulse bg-linear-to-br/srgb from-ice to-powder-soft" />}
       {state === 'error' ? (
-        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-ice to-powder-soft">
+        <div className="absolute inset-0 grid place-items-center bg-linear-to-br/srgb from-ice to-powder-soft">
           <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="w-1/3 opacity-25" />
         </div>
       ) : (
@@ -116,7 +116,7 @@ export function SectionHead({ eyebrow, title, soft, children, className, action 
     <div className={clsx('flex flex-col gap-6 md:flex-row md:items-end md:justify-between', className)}>
       <div className="max-w-3xl">
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-        <h2 className="display mt-3 text-[34px] leading-[1.05] sm:text-5xl">
+        <h2 className="display mt-3 text-[34px] leading-[1.05] sm:text-5xl sm:leading-none">
           {title} {soft && <span className="soft">{soft}</span>}
         </h2>
         {children && <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">{children}</p>}

@@ -10,7 +10,7 @@ function Select({ label, value, onChange, children, className }) {
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-[60px] w-full cursor-pointer appearance-none rounded-2xl border-0 bg-ice pb-2 pl-4 pr-9 pt-6 text-[15px] text-ink outline-none ring-1 ring-transparent transition hover:bg-powder-soft focus:bg-white focus:ring-navy/30"
+        className="h-[60px] w-full cursor-pointer appearance-none rounded-2xl border-0 bg-ice pb-2 pl-4 pr-9 pt-6 text-[15px] text-ink outline-hidden ring-1 ring-transparent transition hover:bg-powder-soft focus:bg-white focus:ring-navy/30"
       >
         {children}
       </select>
@@ -80,7 +80,7 @@ export default function FilterBar({ filters, onChange, districts = [], compact =
             onChange={(e) => setQ(e.target.value)}
             onBlur={() => q !== (filters.q || '') && set({ q })}
             placeholder="Search a town, road or Ref ID — e.g. Malabe, RR-0012"
-            className="h-[60px] w-full rounded-2xl border-0 bg-ice pl-11 pr-4 text-[15px] outline-none ring-1 ring-transparent placeholder:text-[#9AA0B8] focus:bg-white focus:ring-navy/30"
+            className="h-[60px] w-full rounded-2xl border-0 bg-ice pl-11 pr-4 text-[15px] outline-hidden ring-1 ring-transparent placeholder:text-[#9AA0B8] focus:bg-white focus:ring-navy/30"
             aria-label="Search properties"
           />
         </label>
