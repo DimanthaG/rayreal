@@ -59,7 +59,7 @@ src/
 
 Calm, airy layout modelled on the *Dubai Prime Properties* reference (Inter Tight, light headlines,
 pill buttons, soft 32px cards), recoloured to the Ray Realty logo: navy `#0A1250`, powder `#C9D5F7`,
-ice `#F2F5FD`, with the logo red `#C4000F` used only as a small accent. Tokens live in `tailwind.config.js`.
+ice `#F2F5FD`, with the logo red `#C4000F` used only as a small accent. Tokens live in `src/index.css` (`@theme`).
 
 ## SEO
 

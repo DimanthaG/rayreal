@@ -42,7 +42,7 @@ export default function ContactBlock({ image, title = 'Start your property searc
           {image ? (
             <>
               <Img src={image} alt="" w={1400} className="absolute inset-0" />
-              <div className="absolute inset-0 bg-gradient-to-b from-navy-900/75 via-navy-900/35 to-navy-900/10" />
+              <div className="absolute inset-0 bg-linear-to-b/srgb from-navy-900/75 via-navy-900/35 to-navy-900/10" />
             </>
           ) : (
             <BrandArt className="absolute inset-0" />

@@ -220,7 +220,7 @@ export default function PropertyPage() {
       <div className="container-x grid gap-10 pb-24 pt-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
         <div className="min-w-0">
           <span className="eyebrow">{[p.propertyType, p.landUse, p.zone].filter(Boolean).join(' · ')}</span>
-          <h1 className="display mt-3 text-[32px] leading-[1.08] sm:text-5xl">{title}</h1>
+          <h1 className="display mt-3 text-[32px] leading-[1.08] sm:text-5xl sm:leading-none">{title}</h1>
           <p className="mt-3 flex items-center gap-1.5 text-[15px] text-muted">
             <MapPin className="h-4 w-4 shrink-0 text-navy/70" />
             <span>{[p.address, p.address?.toLowerCase().includes((p.district || '#').toLowerCase()) ? '' : p.district && `${p.district} District`].filter(Boolean).join(' · ') || where}</span>
@@ -246,7 +246,6 @@ export default function PropertyPage() {
                     key={row.k}
                     className={clsx(
                       'flex items-start gap-3.5 px-5 py-4',
-                      idx >= 2 && 'sm:border-t sm:border-line',
                       idx % 2 === 1 && 'sm:border-l sm:border-line',
                     )}
                   >
@@ -456,7 +455,7 @@ function PriceBlock({ p, price }) {
         {p.urgent && p.status !== 'sold' && <span className="chip bg-brand-red text-white">Urgent</span>}
         {p.negotiable && <span className="chip bg-brand-redSoft text-brand-red">Negotiable</span>}
         {p.extentPerches != null && <span className="chip bg-ice text-navy">{formatExtent(p.extentPerches)}</span>}
-        <StatusBadge status={p.status} className="!bg-ice" />
+        <StatusBadge status={p.status} className="bg-ice!" />
       </div>
     </>
   );

@@ -112,7 +112,7 @@ export default function LoginPage() {
       <div className="relative hidden p-4 lg:block">
         <div className="relative h-full overflow-hidden rounded-4xl">
           {bg ? <Img src={bg} w={1400} className="absolute inset-0" eager /> : <BrandArt className="absolute inset-0" />}
-          <div className="absolute inset-0 bg-gradient-to-t from-navy-900/85 via-navy-900/20 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t/srgb from-navy-900/85 via-navy-900/20 to-transparent" />
           <div className="absolute bottom-10 left-10 right-10 text-white">
             <div className="max-w-md text-4xl font-light leading-tight tracking-tight">Clear listings make clear sales.</div>
             <p className="mt-3 text-white/70">Ray Realty admin · Listings, photos and status in one place.</p>

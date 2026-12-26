@@ -98,10 +98,10 @@ export default function ListingsPage() {
           },
         ]}
       />
-      <section className="bg-gradient-to-b from-ice to-white">
+      <section className="bg-linear-to-b/srgb from-ice to-white">
         <div className="container-x pb-10 pt-12 sm:pt-16">
           <span className="eyebrow">Properties</span>
-          <h1 className="display mt-3 text-[34px] leading-[1.05] sm:text-6xl">{heading}</h1>
+          <h1 className="display mt-3 text-[34px] leading-[1.05] sm:text-6xl sm:leading-none">{heading}</h1>
           <nav aria-label="Property type" className="scrollbar-none -mx-5 mt-7 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
             {tabs.map((t) => {
               const active = (filters.type || null) === t.value;
@@ -137,7 +137,7 @@ export default function ListingsPage() {
               Available only
             </label>
             <label className="relative">
-              <select value={filters.sort || 'newest'} onChange={(e) => setFilters({ ...filters, sort: e.target.value === 'newest' ? null : e.target.value })} className="appearance-none rounded-full bg-ice py-2.5 pl-4 pr-9 text-sm outline-none" aria-label="Sort properties">
+              <select value={filters.sort || 'newest'} onChange={(e) => setFilters({ ...filters, sort: e.target.value === 'newest' ? null : e.target.value })} className="appearance-none rounded-full bg-ice py-2.5 pl-4 pr-9 text-sm outline-hidden" aria-label="Sort properties">
                 {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
               </select>
               <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />

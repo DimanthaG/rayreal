@@ -43,7 +43,7 @@ export default function AboutPage() {
           <div className="grid gap-10 px-6 pb-10 pt-14 sm:px-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:px-14 lg:pb-14 lg:pt-20">
             <div>
               <span className="inline-flex items-center gap-2 text-[13px] text-white/70"><span className="h-1.5 w-1.5 rounded-full bg-brand-red" />About Ray Realty</span>
-              <h1 className="mt-5 max-w-3xl text-[38px] font-light leading-[1.05] tracking-tightest sm:text-6xl">
+              <h1 className="mt-5 max-w-3xl text-[38px] font-light leading-[1.05] tracking-tightest sm:text-6xl sm:leading-none">
                 The real estate company of the <span className="text-powder">Raytronics Group.</span>
               </h1>
             </div>
