@@ -26,7 +26,9 @@ export function AuthProvider({ children }) {
       return undefined;
     }
     let unsub = () => {};
+    let unmounted = false;
     getFirebase().then((fb) => {
+      if (unmounted) return; // left /login or /admin before Firebase finished loading
       unsub = fb.authMod.onIdTokenChanged(fb.auth, async (u) => {
         if (u) {
           const token = await u.getIdTokenResult();
@@ -41,7 +43,10 @@ export function AuthProvider({ children }) {
         setLoading(false);
       });
     });
-    return () => unsub();
+    return () => {
+      unmounted = true;
+      unsub();
+    };
   }, []);
 
   const signIn = useCallback(async (email, password) => {

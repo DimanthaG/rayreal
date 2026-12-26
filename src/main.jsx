@@ -4,7 +4,6 @@ import { BrowserRouter, HashRouter, MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
-import { AuthProvider } from './context/AuthContext';
 import { config } from './config';
 import './index.css';
 import { wakeApi } from './lib/api';
@@ -18,9 +17,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <HelmetProvider>
       <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ErrorBoundary>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
+          <App />
         </ErrorBoundary>
       </Router>
     </HelmetProvider>
