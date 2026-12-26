@@ -8,7 +8,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom', 'react-helmet-async'],
+          react: ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
           firebase: ['firebase/app', 'firebase/auth'],
         },
       },

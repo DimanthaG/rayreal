@@ -1,6 +1,6 @@
 # Ray Realty — website (rayreal)
 
-React 18 + Vite + Tailwind front end for **rayrealtysl.com**: public property site, `/login` and `/admin`.
+React 19 + Vite + Tailwind front end for **rayrealtysl.com**: public property site, `/login` and `/admin`.
 It talks to the **rayreal-backend** REST API (separate repo) and uses Firebase only for admin
 sign-in (Auth) and photo uploads (Storage).
 
