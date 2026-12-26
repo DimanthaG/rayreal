@@ -16,6 +16,16 @@ npm run dev               # http://localhost:5173
 listings) and `/login` opens the admin panel without a password. Changes stay in your browser only.
 Never deploy demo mode to production.
 
+## Checks
+
+```bash
+npm run lint              # ESLint
+npm test                  # Vitest unit tests (tests/): prices, WhatsApp links, images, filters, link previews
+```
+
+CI (`.github/workflows/ci.yml`) runs both plus the build on every pull request and push to `master`;
+it needs Node 22.12+. A test marked `it.fails` records a known bug: change it to `it` when you fix the bug.
+
 ## Build & deploy
 
 ```bash
