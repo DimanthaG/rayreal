@@ -1,11 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import clsx from 'clsx';
-import Lightbox from 'yet-another-react-lightbox';
-import Zoom from 'yet-another-react-lightbox/plugins/zoom';
-import Counter from 'yet-another-react-lightbox/plugins/counter';
-import 'yet-another-react-lightbox/styles.css';
-import 'yet-another-react-lightbox/plugins/counter.css';
 import { ArrowLeft, Bath, BedDouble, Building2, CalendarCheck2, Car, Check, CheckCircle2, Compass, Copy, Droplets, FileCheck2, Grid2x2, Landmark, Layers, Mail, MapPin, Maximize2, Mountain, Phone, Route, Ruler, Share2, Square, Tag, User, Wifi, Zap } from 'lucide-react';
 import Seo, { breadcrumbLd } from '../components/Seo';
 import Spinner from '../components/Spinner';
@@ -16,7 +11,12 @@ import { useProperties, useProperty, useSlow } from '../hooks/useProperties';
 import { formatExtent, formatLKR, formatLKRShort, locationLabel, perchesToAcres, priceParts, propertyPath } from '../lib/format';
 import { propertyUrl, telLink, whatsappLink } from '../lib/whatsapp';
 import { cld } from '../lib/image';
+import { fetchChunk, preload } from '../lib/chunks';
 import { config } from '../config';
+
+// The photo viewer is only fetched once someone goes for a photo.
+const importViewer = () => import('../components/PhotoViewer');
+let LoadedViewer = null;
 
 /** 1200×630 crop for link previews (Cloudinary photos only). */
 function shareImage(url) {
@@ -31,6 +31,19 @@ export default function PropertyPage() {
   const { items } = useProperties();
   const [lightbox, setLightbox] = useState(-1);
   const [copied, setCopied] = useState(false);
+  const [PhotoViewer, setPhotoViewer] = useState(() => LoadedViewer);
+
+  useEffect(() => {
+    if (lightbox < 0 || PhotoViewer) return undefined;
+    let alive = true;
+    fetchChunk(importViewer)
+      .then((module) => {
+        LoadedViewer = module.default;
+        if (alive) setPhotoViewer(() => module.default);
+      })
+      .catch(() => alive && setLightbox(-1)); // couldn't load: stay on the page
+    return () => { alive = false; };
+  }, [lightbox, PhotoViewer]);
 
   const similar = useMemo(() => {
     if (!p) return [];
@@ -180,7 +193,12 @@ export default function PropertyPage() {
         </div>
 
         {/* Gallery */}
-        <div className="mt-5 grid gap-2 sm:gap-3 md:h-[560px] md:grid-cols-4 md:grid-rows-2">
+        <div
+          className="mt-5 grid gap-2 sm:gap-3 md:h-[560px] md:grid-cols-4 md:grid-rows-2"
+          onPointerEnter={() => preload(importViewer)}
+          onTouchStart={() => preload(importViewer)}
+          onFocus={() => preload(importViewer)}
+        >
           {(images.length ? images.slice(0, 5) : [{ url: '' }]).map((im, i) => (
             <button
               key={im.url || i}
@@ -205,16 +223,7 @@ export default function PropertyPage() {
         </div>
       </div>
 
-      <Lightbox
-        open={lightbox >= 0}
-        index={Math.max(lightbox, 0)}
-        close={() => setLightbox(-1)}
-        slides={images.map((im) => ({ src: cld(im.url, 2000), alt: title, width: im.width || undefined, height: im.height || undefined }))}
-        plugins={[Zoom, Counter]}
-        animation={{ swipe: 320 }}
-        controller={{ closeOnBackdropClick: true }}
-        styles={{ container: { backgroundColor: 'rgba(0,5,47,.96)' } }}
-      />
+      {PhotoViewer && <PhotoViewer index={lightbox} close={() => setLightbox(-1)} images={images} title={title} />}
 
       {/* Body */}
       <div className="container-x grid gap-10 pb-24 pt-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
