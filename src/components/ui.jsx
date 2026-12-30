@@ -7,7 +7,7 @@ import { cld, cldSrcSet } from '../lib/image';
 export function Logo({ light = false, className = 'h-8' }) {
   return (
     <img
-      src={`${import.meta.env.BASE_URL}${light ? 'logo-light.png' : 'logo.png'}`}
+      src={`${import.meta.env.BASE_URL}${light ? 'logo-light.webp' : 'logo.webp'}`}
       alt="Ray Realty"
       className={clsx('w-auto select-none', className)}
       width="900"
@@ -47,7 +47,7 @@ export function Img({ src, alt = '', className, imgClassName, eager = false, siz
       {state === 'loading' && <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-ice to-powder-soft" />}
       {state === 'error' ? (
         <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-ice to-powder-soft">
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="w-1/3 opacity-25" />
+          <img src={`${import.meta.env.BASE_URL}logo.webp`} alt="" className="w-1/3 opacity-25" />
         </div>
       ) : (
         <img

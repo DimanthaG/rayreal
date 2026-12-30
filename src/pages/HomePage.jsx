@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, version } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { ArrowUpRight, ChevronLeft, ChevronRight, MapPin, Phone } from 'lucide-react';
@@ -19,6 +19,12 @@ function toQuery(f) {
   Object.entries(f).forEach(([k, v]) => v != null && v !== '' && qs.set(k, v));
   return qs.toString();
 }
+
+// React 18 only accepts the lowercase DOM name and React 19 only the camelCase one; either warns otherwise.
+const HIGH_PRIORITY = { [version.startsWith('18.') ? 'fetchpriority' : 'fetchPriority']: 'high' };
+// Rendered width of the hero panel. From 1024px its height (620px+) can need more than its width on this portrait photo.
+const HERO_SIZES = '(min-width: 1320px) 592px, (min-width: 1100px) calc(47.6vw - 36px), (min-width: 1024px) 488px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)';
+const heroSrcSet = (ext) => [480, 640, 896].map((w) => `${import.meta.env.BASE_URL}hero-property-${w}.${ext} ${w}w`).join(', ');
 
 export default function HomePage() {
   const { items, loading } = useProperties();
@@ -98,13 +104,20 @@ export default function HomePage() {
 
           <div className="relative min-h-[380px] animate-fade overflow-hidden rounded-4xl bg-navy-900 lg:min-h-[620px]">
             <Link to="/listings" className="group absolute inset-0 block">
-              <img
-                src={`${import.meta.env.BASE_URL}hero-property.jpg`}
-                alt="Prime coastal land and modern tropical villa in Sri Lanka — Ray Realty"
-                loading="eager"
-                decoding="async"
-                className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-105"
-              />
+              <picture className="block h-full">
+                <source type="image/avif" srcSet={heroSrcSet('avif')} sizes={HERO_SIZES} />
+                <source type="image/webp" srcSet={heroSrcSet('webp')} sizes={HERO_SIZES} />
+                <img
+                  src={`${import.meta.env.BASE_URL}hero-property.jpg`}
+                  alt="Prime coastal land and modern tropical villa in Sri Lanka — Ray Realty"
+                  width="896"
+                  height="1200"
+                  loading="eager"
+                  decoding="async"
+                  {...HIGH_PRIORITY}
+                  className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-105"
+                />
+              </picture>
               <div className="absolute inset-0 bg-gradient-to-t from-navy-900/65 via-navy-900/10 to-transparent" />
               <div className="absolute left-4 top-4">
                 <span className="chip bg-white/90 text-navy backdrop-blur">Verified deeds · Sri Lanka</span>
@@ -298,7 +311,7 @@ function FeaturedShowcase({ list }) {
         <div key={p.refId} className="grid animate-fade gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <div className="relative">
-              <Img src={p.images[img]?.url} alt={p.title} w={1400} className="aspect-[16/10] rounded-[1.5rem]" />
+              <Img src={p.images[img]?.url} alt={p.title} w={1400} sizes="(min-width: 1320px) 706px, (min-width: 1024px) calc(60vw - 86px), (min-width: 640px) calc(100vw - 112px), calc(100vw - 72px)" className="aspect-[16/10] rounded-[1.5rem]" />
               <span className="chip absolute left-4 top-4 bg-white text-ink"><MapPin className="h-3.5 w-3.5 text-brand-red" />{locationLabel(p) || 'Sri Lanka'}</span>
               <span className="chip absolute right-4 top-4 bg-black/40 text-white backdrop-blur">{String(img + 1).padStart(2, '0')} / {String(p.images.length).padStart(2, '0')}</span>
             </div>

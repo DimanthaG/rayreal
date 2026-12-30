@@ -24,6 +24,17 @@ function shareImage(url) {
   return url.replace('/image/upload/', '/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/');
 }
 
+/**
+ * `sizes` for gallery tile i of n photos. From md the grid is 560px tall, so the large tile needs
+ * ~750px of a landscape photo even when the tile itself is narrower (object-cover).
+ */
+function gallerySizes(i, n) {
+  if (n === 1) return '(min-width: 1320px) 1256px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)';
+  if (i === 0 || n === 2) return '(min-width: 768px) 750px, calc(100vw - 40px)';
+  if (n === 3 || (n === 4 && i === 3)) return '(min-width: 1320px) 622px, 50vw';
+  return '370px';
+}
+
 export default function PropertyPage() {
   const { refId } = useParams();
   const { item: p, loading, error } = useProperty(refId);
@@ -189,7 +200,7 @@ export default function PropertyPage() {
               className={clsx('group relative overflow-hidden rounded-[1.25rem] sm:rounded-[1.5rem]', i === 0 ? 'aspect-[4/3] md:col-span-2 md:row-span-2 md:aspect-auto' : 'hidden md:block', images.length === 1 && 'md:col-span-4', images.length === 2 && i === 1 && 'md:col-span-2 md:row-span-2', images.length === 3 && i > 0 && 'md:col-span-2', images.length === 4 && i === 3 && 'md:col-span-2')}
               aria-label={`Open photo ${i + 1}`}
             >
-              <Img src={im.url} alt={`${title} — photo ${i + 1}`} eager={i === 0} w={i === 0 ? 1600 : 800} className="absolute inset-0" imgClassName={clsx('transition-transform duration-700 group-hover:scale-[1.03]', p.status === 'sold' && 'grayscale-[50%]')} />
+              <Img src={im.url} alt={`${title} — photo ${i + 1}`} eager={i === 0} w={i === 0 ? 1600 : 800} sizes={gallerySizes(i, images.length)} className="absolute inset-0" imgClassName={clsx('transition-transform duration-700 group-hover:scale-[1.03]', p.status === 'sold' && 'grayscale-[50%]')} />
               {i === 0 && (
                 <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                   <StatusBadge status={p.status} />
