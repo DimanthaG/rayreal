@@ -119,7 +119,6 @@ export function createFireworks(canvas, { calm = false, sound = null } = {}) {
     const rise = Math.min(h - y, rand(180, 300));
     const life = rand(0.5, 0.85);
     rockets.push({ x0: x + rand(-30, 30), y0: y + rise, x1: x, y1: y, age: 0, life, bright: onDark(x, y) });
-    if (Math.random() < 0.4) sound?.whistle((x / w) * 2 - 1, life);
   }
 
   function launchBig([, fx, fy]) {
@@ -127,7 +126,6 @@ export function createFireworks(canvas, { calm = false, sound = null } = {}) {
     const y = fy * h;
     const life = rand(0.85, 1.05);
     rockets.push({ x0: x + (0.5 - fx) * w * 0.25, y0: h + 12, x1: x, y1: y, age: 0, life, bright: onDark(x, y), huge: true });
-    sound?.whistle(fx * 2 - 1, life);
   }
 
   const at = (r, t) => [r.x0 + (r.x1 - r.x0) * t, r.y0 + (r.y1 - r.y0) * (1 - (1 - t) * (1 - t))];

@@ -1,5 +1,5 @@
 /**
- * Firework sounds made in the browser (no audio files): a rising whistle, a boom and a crackle.
+ * Firework sounds made in the browser (no audio files): a boom and a crackle.
  * Browsers block sound until the visitor taps, clicks or presses a key, so unlock() is called on the first one.
  */
 export function createSound(onChange) {
@@ -19,7 +19,6 @@ export function createSound(onChange) {
 
   let enabled = false;
   let lastBoom = 0;
-  let lastWhistle = 0;
   const audible = () => enabled && ac.state === 'running';
   ac.onstatechange = () => onChange(audible());
 
@@ -68,12 +67,6 @@ export function createSound(onChange) {
     unlock: () => ac.resume().catch(() => {}),
     pause: () => ac.suspend().catch(() => {}),
     /** x is -1 (left) to 1 (right). */
-    whistle(x, length) {
-      const t = ac.currentTime;
-      if (!audible() || t - lastWhistle < 0.5) return;
-      lastWhistle = t;
-      tone(output(x * 0.7), t, length, 700 + Math.random() * 300, 2100 + Math.random() * 700, 0.035);
-    },
     boom(x, size, crackle) {
       const t = ac.currentTime;
       if (!audible() || t - lastBoom < 0.11) return;
