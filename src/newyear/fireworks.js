@@ -79,7 +79,7 @@ export function createFireworks(canvas, { calm = false, sound = null } = {}) {
     return null;
   }
 
-  function burst(x, y, huge, whistled) {
+  function burst(x, y, huge) {
     const bright = onDark(x, y);
     const size = huge ? 1 : Math.random() ** 1.6;
     const R = huge ? Math.min(w * 0.46, h * 0.4) * rand(0.85, 1.1) : (42 + size * 66) * (w < 700 ? 0.82 : 1.15);
@@ -88,7 +88,7 @@ export function createFireworks(canvas, { calm = false, sound = null } = {}) {
     const c1 = kind === 'willow' ? GOLD : pick(BRIGHT.length);
     const c2 = pick(BRIGHT.length);
     const full = { peony: 46, chrys: 42, willow: 36, ring: 28, palm: 16 }[kind];
-    sound?.boom((x / w) * 2 - 1, huge ? 1.6 : size, kind === 'willow' || kind === 'peony', whistled);
+    sound?.boom((x / w) * 2 - 1, huge ? 1.6 : size, kind === 'willow' || kind === 'peony');
     const n = Math.max(0, Math.min(full * quality * (huge ? (w < 700 ? 2.2 : 3.6) : 1), (w < 700 ? 800 : 2600) - sparks.length));
     for (let i = 0; i < n; i += 1) {
       const a = (i / n) * Math.PI * 2 + rand(-0.05, 0.05);
@@ -116,19 +116,17 @@ export function createFireworks(canvas, { calm = false, sound = null } = {}) {
     const spot = findSpot();
     if (!spot) return;
     const [x, y] = spot;
-    // A whistling rocket climbs longer, so the whistle is heard before the boom.
-    const whistled = Boolean(sound?.whistleDue());
-    const rise = Math.min(h - y, whistled ? rand(300, 420) : rand(180, 300));
-    const life = whistled ? rand(1, 1.3) : rand(0.5, 0.85);
-    rockets.push({ x0: x + rand(-30, 30), y0: y + rise, x1: x, y1: y, age: 0, life, bright: onDark(x, y), whistled });
-    if (whistled) sound.whistle((x / w) * 2 - 1, life);
+    const rise = Math.min(h - y, rand(180, 300));
+    const life = rand(0.5, 0.85);
+    rockets.push({ x0: x + rand(-30, 30), y0: y + rise, x1: x, y1: y, age: 0, life, bright: onDark(x, y) });
+    if (Math.random() < 0.4) sound?.whistle((x / w) * 2 - 1, life);
   }
 
   function launchBig([, fx, fy]) {
     const x = fx * w;
     const y = fy * h;
-    const life = rand(1.05, 1.25);
-    rockets.push({ x0: x + (0.5 - fx) * w * 0.25, y0: h + 12, x1: x, y1: y, age: 0, life, bright: onDark(x, y), huge: true, whistled: true });
+    const life = rand(0.85, 1.05);
+    rockets.push({ x0: x + (0.5 - fx) * w * 0.25, y0: h + 12, x1: x, y1: y, age: 0, life, bright: onDark(x, y), huge: true });
     sound?.whistle(fx * 2 - 1, life);
   }
 
@@ -162,7 +160,7 @@ export function createFireworks(canvas, { calm = false, sound = null } = {}) {
     rockets = rockets.filter((r) => {
       r.age += dt;
       if (r.age < r.life) return true;
-      burst(r.x1, r.y1, r.huge, r.whistled);
+      burst(r.x1, r.y1, r.huge);
       return false;
     });
     sample += dt;
