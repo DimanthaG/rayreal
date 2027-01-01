@@ -11,8 +11,6 @@ import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { useAuth } from './context/AuthContext';
-import NewYearFireworks from './newyear/NewYearFireworks';
-import { isNewYear } from './newyear/season';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
@@ -47,11 +45,9 @@ function PublicShell({ children }) {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
   return (
     <>
       <ScrollToTop />
-      {isNewYear && !/^\/(admin|login)/.test(pathname) && <NewYearFireworks />}
       <Suspense fallback={<Spinner full />}>
         <Routes>
           <Route path="/" element={<PublicShell><HomePage /></PublicShell>} />
